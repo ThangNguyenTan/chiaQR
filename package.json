@@ -1,0 +1,37 @@
+{
+  "name": "chiaqr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ChiaQR: Chia tiền nhóm và tạo mã VietQR tự động",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && node scripts/prerender-seo.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "gen-key": "node scripts/gen-key.mjs"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@supabase/supabase-js": "^2.120.1",
+    "html-to-image": "^1.11.13",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^0.511.0",
+    "lz-string": "^1.5.0",
+    "motion": "^15.0.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/lz-string": "^1.5.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "supabase": "^3.6.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.3"
+  }
+}

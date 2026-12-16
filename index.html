@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ChiaQR: Chia tiền nhóm và tạo mã VietQR tự động</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%239fe870'/%3E%3Crect x='8' y='8' width='8' height='8' rx='1.5' fill='none' stroke='%230e0f0c' stroke-width='2.5'/%3E%3Crect x='20' y='8' width='8' height='8' rx='1.5' fill='none' stroke='%230e0f0c' stroke-width='2.5'/%3E%3Crect x='8' y='20' width='8' height='8' rx='1.5' fill='none' stroke='%230e0f0c' stroke-width='2.5'/%3E%3Crect x='20' y='20' width='3.5' height='3.5' fill='%230e0f0c'/%3E%3Crect x='24.5' y='24.5' width='3.5' height='3.5' fill='%230e0f0c'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Chia tiền đi nhậu, du lịch, sân Pickleball, nhà trọ trong 30 giây. Tối ưu số lượt chuyển khoản và tự động tạo mã VietQR cho từng người."
+    />
+    <meta property="og:title" content="ChiaQR: Chia tiền nhóm trong 30 giây và tạo mã VietQR tự động" />
+    <meta
+      property="og:description"
+      content="Gom toàn bộ khoản chi về một người nhận duy nhất, tạo mã VietQR điền sẵn số tiền và gửi thẳng vào nhóm Zalo."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "ChiaQR có cần tải ứng dụng hoặc đăng nhập tài khoản không?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Không. Bạn mở trực tiếp trên trình duyệt điện thoại hoặc máy tính, tạo phòng chia tiền và gửi link vào nhóm Zalo để mọi người quét mã VietQR ngay."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Thuật toán gom về 1 người nhận hoạt động như thế nào?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Thay vì để từng người chuyển chéo lắt nhắt cho nhiều người, ChiaQR chọn một người nhận đầu mối (thường là người ứng nhiều nhất) để tất cả chuyển về một điểm duy nhất, sau đó đầu mối hoàn lại phần chênh lệch nếu có."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Mã VietQR tạo ra có quét được trên ứng dụng ngân hàng và ví điện tử không?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Có. ChiaQR tạo mã chuẩn EMVCo NAPAS 247 hỗ trợ 27 ngân hàng phổ biến tại Việt Nam, tự động điền sẵn số tài khoản, số tiền và nội dung chuyển khoản."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Nếu có người không uống bia hoặc ăn ít hơn thì chia ra sao?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Mỗi khoản chi có thể tách riêng danh sách người tham gia, chia theo hệ số 1x hoặc 0.5x, hoặc nhập số tiền cụ thể cho từng người."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Dữ liệu hóa đơn và số tài khoản của nhóm được lưu ở đâu?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Toàn bộ dữ liệu được lưu trực tiếp trên trình duyệt của bạn và nén gọn vào đường dẫn chia sẻ. ChiaQR không lưu trữ thông tin hóa đơn hay tài khoản ngân hàng lên máy chủ."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Bạn bè ở xa có thể tự nhập khoản đã ứng vào phòng không?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Có. Chủ phòng chỉ cần gửi link mời bạn nhập khoản, bạn bè chọn tên mình, điền khoản đã trả hoặc tải ảnh QR ngân hàng rồi gửi link phản hồi lại để gộp vào phòng."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Bản miễn phí khác gì với ChiaQR Pro 49.000đ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bản miễn phí dùng đầy đủ tính năng chia tiền, tối ưu người nhận và tạo mã VietQR cho 27 ngân hàng. Bản Pro 49.000đ trả một lần mở khóa lưu đội và lịch sử không giới hạn, xuất ảnh PNG bỏ watermark và tách VAT, phí phục vụ, tiền tip."
+            }
+          }
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('chiaqr_theme_v1');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia &&
+                  window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
