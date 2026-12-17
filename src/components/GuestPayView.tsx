@@ -17,6 +17,7 @@ import {
   buildBankAppDeeplink,
   findBankPayApp,
   getPreferredPayAppId,
+  type BankPayApp,
 } from '../lib/bankDeeplink';
 import { downloadTransferQrCardPng } from '../lib/export';
 import { buildMemberColorMap, memberColorVars } from '../lib/memberColors';
@@ -76,6 +77,7 @@ function GuestTransferQr({
   const [markedDone, setMarkedDone] = useState(false);
   const [qrZoomOpen, setQrZoomOpen] = useState(false);
   const [payModalOpen, setPayModalOpen] = useState(false);
+  const [handoffApp, setHandoffApp] = useState<BankPayApp | null>(null);
   const [preferredAppId, setPreferredAppId] = useState<string | null>(() =>
     getPreferredPayAppId(),
   );
@@ -366,37 +368,55 @@ function GuestTransferQr({
           <div className="pay-pass-footer">
             {preferredApp && directDeeplinkUrl ? (
               <div className="pay-launch-split">
-                <a
-                  href={directDeeplinkUrl}
-                  className="pay-launch-main"
-                  onClick={() => {
-                    if (toMember.accountNumber) {
-                      navigator.clipboard?.writeText(toMember.accountNumber).catch(() => {});
-                    }
-                    onNotify(
-                      preferredApp.autofill
-                        ? `Đang mở ${preferredApp.shortName} với thông tin đã điền sẵn.`
-                        : preferredApp.kind === 'ewallet'
-                          ? `Đang mở ${preferredApp.shortName} (đã chép STK ${toMember.accountNumber} — dán nhanh hoặc quét ảnh QR từ thư viện).`
-                          : `Đang mở ${preferredApp.shortName} (đã chép STK ${toMember.accountNumber}).`,
-                    );
-                  }}
-                >
-                  <img
-                    src={preferredApp.logo}
-                    alt=""
-                    width={22}
-                    height={22}
-                    className="pay-launch-app-icon"
-                  />
-                  <span>Mở {preferredApp.shortName} thanh toán</span>
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
+                {preferredApp.autofill ? (
+                  <a
+                    href={directDeeplinkUrl}
+                    className="pay-launch-main"
+                    onClick={() => {
+                      if (toMember.accountNumber) {
+                        navigator.clipboard?.writeText(toMember.accountNumber).catch(() => {});
+                      }
+                      onNotify(`Đang mở ${preferredApp.shortName} với thông tin đã điền sẵn.`);
+                    }}
+                  >
+                    <img
+                      src={preferredApp.logo}
+                      alt=""
+                      width={22}
+                      height={22}
+                      className="pay-launch-app-icon"
+                    />
+                    <span>Mở {preferredApp.shortName} thanh toán</span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    className="pay-launch-main"
+                    onClick={() => {
+                      setHandoffApp(preferredApp);
+                      setPayModalOpen(true);
+                    }}
+                  >
+                    <img
+                      src={preferredApp.logo}
+                      alt=""
+                      width={22}
+                      height={22}
+                      className="pay-launch-app-icon"
+                    />
+                    <span>Mở {preferredApp.shortName} thanh toán</span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </button>
+                )}
                 <button
                   type="button"
                   className="pay-launch-switch"
                   title="Đổi ứng dụng ngân hàng"
-                  onClick={() => setPayModalOpen(true)}
+                  onClick={() => {
+                    setHandoffApp(null);
+                    setPayModalOpen(true);
+                  }}
                 >
                   <span>Đổi</span>
                   <ChevronDown size={14} aria-hidden="true" />
@@ -471,7 +491,10 @@ function GuestTransferQr({
       {hasBank && bank && toMember?.accountNumber && (
         <BankAppPayModal
           open={payModalOpen}
-          onClose={() => setPayModalOpen(false)}
+          onClose={() => {
+            setPayModalOpen(false);
+            setHandoffApp(null);
+          }}
           toName={toName}
           bankLabel={bankLabel || bank.shortName}
           recipientBankBin={bank.bin}
@@ -483,6 +506,7 @@ function GuestTransferQr({
           fromName={fromName}
           bankCode={bank.code}
           preferredAppId={preferredAppId}
+          initialHandoffApp={handoffApp}
           onSelectApp={(app) => setPreferredAppId(app.appId)}
           onNotify={onNotify}
         />

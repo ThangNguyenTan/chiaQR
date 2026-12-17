@@ -2979,14 +2979,18 @@ select:disabled {
   flex: 1;
   min-width: 0;
   padding: 0 16px;
+  border: none;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
   text-decoration: none;
   color: inherit;
+  font: inherit;
   font-size: 15px;
   font-weight: 700;
+  cursor: pointer;
   transition: background-color 140ms ease;
 }
 
@@ -3085,68 +3089,80 @@ select:disabled {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.pay-app-qr-strip {
+.pay-handoff-card {
+  display: grid;
+  gap: 14px;
+}
+
+.pay-handoff-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pay-handoff-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background-color: var(--positive-bg);
+  color: var(--positive);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.pay-handoff-desc {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pay-handoff-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
   background-color: var(--bg-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
+}
+
+.pay-handoff-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  padding: 4px;
   flex-shrink: 0;
+  object-fit: contain;
 }
 
-.pay-app-qr-strip-text {
-  min-width: 0;
-  flex: 1;
+.pay-handoff-actions {
+  display: grid;
+  gap: 8px;
 }
 
-.pay-app-qr-strip-title {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.3;
-}
-
-.pay-app-qr-strip-sub {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  line-height: 1.35;
-  margin-top: 2px;
-}
-
-.pay-app-qr-save-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
+.pay-handoff-open-btn {
+  width: 100%;
+  min-height: 46px;
   border-radius: 9999px;
-  border: none;
-  background-color: var(--bg-pill);
-  color: var(--text-primary);
-  font-size: 12.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: background-color 140ms ease, transform 120ms ease;
+  text-decoration: none;
+  justify-content: center;
 }
 
-.pay-app-qr-save-btn:hover:not(:disabled) {
-  background-color: var(--bg-hover);
-}
-
-.pay-app-qr-save-btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.pay-app-qr-save-btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
+.pay-handoff-save-btn {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 9999px;
+  justify-content: center;
 }
 
 .pay-app-grid {
@@ -3162,15 +3178,19 @@ select:disabled {
 }
 
 .pay-app-tile {
+  width: 100%;
   padding: 14px 10px 12px;
+  border: none;
   border-radius: 14px;
   background-color: var(--bg-subtle);
   color: var(--text-primary);
+  font: inherit;
   text-decoration: none;
   display: grid;
   justify-items: center;
   gap: 7px;
   text-align: center;
+  cursor: pointer;
   transition: background-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
 }
 
