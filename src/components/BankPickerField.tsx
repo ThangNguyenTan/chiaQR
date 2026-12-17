@@ -66,6 +66,11 @@ export function BankPickerField({
 
   useEffect(() => {
     if (!open) return;
+    const isDesktop =
+      typeof window !== 'undefined' &&
+      window.innerWidth >= 768 &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!isDesktop) return;
     const timer = window.setTimeout(() => {
       searchInputRef.current?.focus();
     }, 60);

@@ -290,6 +290,7 @@ export interface BuildBankDeeplinkParams {
   amount?: number;
   memo?: string;
   accountName?: string;
+  returnUrl?: string;
 }
 
 export function buildBankAppDeeplink({
@@ -299,6 +300,7 @@ export function buildBankAppDeeplink({
   amount,
   memo,
   accountName,
+  returnUrl,
 }: BuildBankDeeplinkParams): string {
   const payApp = findBankPayApp(appId);
   if (payApp?.directScheme) {
@@ -327,6 +329,14 @@ export function buildBankAppDeeplink({
   if (cleanName) {
     params.set('bn', cleanName);
   }
+
+  const defaultReturnUrl =
+    typeof window !== 'undefined' && window.location.protocol === 'https:'
+      ? `${window.location.origin}${window.location.pathname}`
+      : 'https://chia-qr.vercel.app';
+  const safeReturnUrl =
+    returnUrl && returnUrl.startsWith('https://') ? returnUrl : defaultReturnUrl;
+  params.set('url', safeReturnUrl);
 
   return `https://dl.vietqr.io/pay?${params.toString()}`;
 }

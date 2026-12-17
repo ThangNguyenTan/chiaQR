@@ -24,6 +24,7 @@ describe('bankDeeplink', () => {
     expect(parsed.searchParams.get('am')).toBe('125400');
     expect(parsed.searchParams.get('tn')).toBe('CHIAQR DA LAT BINH TRA THANG');
     expect(parsed.searchParams.get('bn')).toBe('NGUYEN VAN THANG');
+    expect(parsed.searchParams.get('url')).toBe('https://chia-qr.vercel.app');
   });
 
   it('falls back to numeric BIN for MoMo and ZaloPay recipients', () => {

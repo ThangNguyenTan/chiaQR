@@ -191,6 +191,13 @@ export function App() {
     setToast(message);
   }, []);
 
+  useEffect(() => {
+    if (auth.authError) {
+      notify(auth.authError);
+      auth.clearAuthError();
+    }
+  }, [auth.authError, auth.clearAuthError, notify]);
+
   const clearCalcTimers = useCallback(() => {
     for (const id of calcTimersRef.current) {
       window.clearTimeout(id);

@@ -39,7 +39,12 @@ export function TopBar({
   onResetHome,
 }: TopBarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [userAvatarUrl]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -167,8 +172,14 @@ export function TopBar({
             onClick={isSignedIn ? onOpenAccount : onOpenAuth}
           >
             {isSignedIn ? (
-              userAvatarUrl ? (
-                <img src={userAvatarUrl} alt="" className="nav-account-avatar" />
+              userAvatarUrl && !avatarFailed ? (
+                <img
+                  src={userAvatarUrl}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="nav-account-avatar"
+                  onError={() => setAvatarFailed(true)}
+                />
               ) : (
                 <span className="nav-account-avatar" aria-hidden="true">
                   {initial}

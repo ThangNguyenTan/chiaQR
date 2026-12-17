@@ -81,6 +81,11 @@ export function BankAppPayModal({
 
   useEffect(() => {
     if (!open) return;
+    const isDesktop =
+      typeof window !== 'undefined' &&
+      window.innerWidth >= 768 &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!isDesktop) return;
     const timer = window.setTimeout(() => {
       searchRef.current?.focus();
     }, 60);

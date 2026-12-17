@@ -12,6 +12,8 @@ export interface AuthState {
   profile: UserProfile | null;
   loading: boolean;
   isConfigured: boolean;
+  authError: string | null;
+  clearAuthError: () => void;
   signInWithGoogle: () => Promise<{ error?: string }>;
   signInWithMagicLink: (email: string) => Promise<{ error?: string }>;
   signInWithPassword: (email: string, password: string) => Promise<{ error?: string }>;
@@ -30,6 +32,9 @@ export function useAuth(): AuthState {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const clearAuthError = useCallback(() => setAuthError(null), []);
 
   useEffect(() => {
     if (!supabase) {
@@ -40,8 +45,16 @@ export function useAuth(): AuthState {
     let active = true;
 
     const params = new URLSearchParams(window.location.search);
+    const oauthErrorDesc = params.get('error_description') || params.get('error');
+    const oauthCode = params.get('code');
     const tokenHash = params.get('token_hash');
     const type = params.get('type');
+
+    if (oauthErrorDesc) {
+      setAuthError(`Đăng nhập thất bại: ${oauthErrorDesc}`);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+
     if (tokenHash) {
       supabase.auth
         .verifyOtp({
@@ -60,10 +73,16 @@ export function useAuth(): AuthState {
         });
     }
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
+      if (error) {
+        setAuthError(error.message);
+      }
       setUser(data.session?.user ?? null);
       setLoading(false);
+      if (oauthCode) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -86,15 +105,22 @@ export function useAuth(): AuthState {
     let active = true;
     fetchUserProfile(user.id).then((loaded) => {
       if (!active) return;
+      const meta = (user.user_metadata ?? {}) as Record<string, string | undefined>;
+      const metaName =
+        meta.full_name || meta.name || user.email?.split('@')[0] || 'Bạn';
+      const metaAvatar = meta.avatar_url || meta.picture;
+
       if (loaded) {
-        setProfile(loaded);
+        setProfile({
+          ...loaded,
+          displayName: loaded.displayName || metaName,
+          avatarUrl: loaded.avatarUrl || metaAvatar,
+        });
       } else {
-        const meta = user.user_metadata as Record<string, string | undefined>;
         setProfile({
           id: user.id,
-          displayName:
-            meta.full_name || meta.name || user.email?.split('@')[0] || 'Bạn',
-          avatarUrl: meta.avatar_url || meta.picture,
+          displayName: metaName,
+          avatarUrl: metaAvatar,
           isPro: false,
         });
       }
@@ -111,9 +137,25 @@ export function useAuth(): AuthState {
     const redirectTo = `${window.location.origin}/chia-tien`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo },
+      options: {
+        redirectTo,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'select_account',
+        },
+      },
     });
-    return error ? { error: error.message } : {};
+    if (error) {
+      const msg = error.message || '';
+      if (/unsupported provider|provider is not enabled/i.test(msg)) {
+        return {
+          error:
+            'Đăng nhập Google chưa được bật trên Supabase Dashboard (Authentication -> Providers -> Google).',
+        };
+      }
+      return { error: msg };
+    }
+    return {};
   }, []);
 
   const signInWithMagicLink = useCallback(async (email: string) => {
@@ -187,6 +229,8 @@ export function useAuth(): AuthState {
     profile,
     loading,
     isConfigured: isSupabaseConfigured,
+    authError,
+    clearAuthError,
     signInWithGoogle,
     signInWithMagicLink,
     signInWithPassword,

@@ -30,6 +30,11 @@ export function AccountModal({
   const [accountNumber, setAccountNumber] = useState(profile?.accountNumber ?? '');
   const [accountName, setAccountName] = useState(profile?.accountName ?? '');
   const [saving, setSaving] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [profile?.avatarUrl]);
 
   useEffect(() => {
     if (!open || !profile) return;
@@ -77,12 +82,14 @@ export function AccountModal({
       </div>
 
       <div className="account-header-card">
-        {profile?.avatarUrl ? (
+        {profile?.avatarUrl && !avatarFailed ? (
           <img
             src={profile.avatarUrl}
             alt={displayName || email}
+            referrerPolicy="no-referrer"
             className="nav-account-avatar"
             style={{ width: '44px', height: '44px' }}
+            onError={() => setAvatarFailed(true)}
           />
         ) : (
           <span

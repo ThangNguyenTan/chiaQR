@@ -4317,6 +4317,73 @@ select:disabled {
     font-size: 12.5px;
     line-height: 1.48;
   }
+
+  .bank-picker-modal {
+    max-height: 70dvh;
+    padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .bank-picker-modal .modal-header {
+    margin-bottom: 10px !important;
+  }
+
+  .bank-picker-modal .section-heading {
+    font-size: 17px !important;
+  }
+
+  .bank-picker-modal .section-subheading {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  .bank-picker-modal .bank-search-wrap {
+    margin-bottom: 10px;
+  }
+
+  .bank-picker-modal .bank-search-input {
+    min-height: 38px;
+    padding-block: 7px;
+    font-size: 14px;
+  }
+
+  .pay-app-summary {
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .pay-app-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .pay-app-tile {
+    padding: 10px 6px 8px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+
+  .pay-app-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+
+  .pay-app-autofill-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .bank-popular-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .bank-popular-card {
+    padding: 9px 6px 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
 }
 
 @media (max-width: 420px) {
