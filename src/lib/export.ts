@@ -105,9 +105,9 @@ export interface TransferQrCardOptions {
   filename: string;
 }
 
-export async function downloadTransferQrCardPng(
+async function renderTransferQrCardCanvas(
   opts: TransferQrCardOptions,
-): Promise<void> {
+): Promise<HTMLCanvasElement> {
   const canvas = document.createElement('canvas');
   canvas.width = 640;
   canvas.height = 820;
@@ -172,5 +172,40 @@ export async function downloadTransferQrCardPng(
     ctx.fillText(`ND: ${sanitizeMemo(opts.memo, 42)}`, 320, 714);
   }
 
+  return canvas;
+}
+
+export async function downloadTransferQrCardPng(
+  opts: TransferQrCardOptions,
+): Promise<void> {
+  const canvas = await renderTransferQrCardCanvas(opts);
   triggerDownload(canvas.toDataURL('image/png'), opts.filename);
+}
+
+export async function saveTransferQrToPhotos(
+  opts: TransferQrCardOptions,
+): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const canvas = await renderTransferQrCardCanvas(opts);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob((result) => resolve(result), 'image/png'),
+  );
+
+  if (blob && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    const file = new File([blob], opts.filename, { type: 'image/png' });
+    const canShareFiles =
+      typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
+    if (canShareFiles) {
+      try {
+        await navigator.share({ files: [file], title: 'Mã VietQR ChiaQR' });
+        return 'shared';
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          return 'cancelled';
+        }
+      }
+    }
+  }
+
+  triggerDownload(canvas.toDataURL('image/png'), opts.filename);
+  return 'downloaded';
 }

@@ -302,6 +302,9 @@ function TransferQrSpotlight({
         accountName={toMember.accountName}
         amount={transfer.amount}
         memo={memo}
+        qrDataUrl={qrDataUrl}
+        fromName={fromName}
+        bankCode={bank.code}
         preferredAppId={preferredAppId}
         onSelectApp={(app) => setPreferredAppId(app.appId)}
         onNotify={onNotify}

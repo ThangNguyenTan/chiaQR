@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ImageDown, Search, X } from 'lucide-react';
 import {
   BANK_PAY_APPS,
   buildBankAppDeeplink,
@@ -7,7 +7,8 @@ import {
   setPreferredPayAppId,
   type BankPayApp,
 } from '../lib/bankDeeplink';
-import { formatVnd } from '../lib/vietqr';
+import { saveTransferQrToPhotos } from '../lib/export';
+import { formatVnd, sanitizeMemo } from '../lib/vietqr';
 import { AnimatedModal } from './AnimatedModal';
 
 interface BankAppPayModalProps {
@@ -20,6 +21,9 @@ interface BankAppPayModalProps {
   accountName?: string;
   amount: number;
   memo: string;
+  qrDataUrl?: string;
+  fromName?: string;
+  bankCode?: string;
   preferredAppId?: string | null;
   onSelectApp: (app: BankPayApp) => void;
   onNotify: (msg: string) => void;
@@ -72,12 +76,25 @@ export function BankAppPayModal({
   accountName,
   amount,
   memo,
+  qrDataUrl,
+  fromName,
+  bankCode,
   preferredAppId,
   onSelectApp,
   onNotify,
 }: BankAppPayModalProps) {
   const [query, setQuery] = useState('');
+  const [savingQr, setSavingQr] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -109,12 +126,47 @@ export function BankAppPayModal({
     if (accountNumber) {
       navigator.clipboard?.writeText(accountNumber).catch(() => {});
     }
-    onNotify(
-      app.autofill
-        ? `Đang mở ${app.shortName} với thông tin đã điền sẵn.`
-        : `Đang mở ${app.shortName} (đã chép STK ${accountNumber} để bạn dán nhanh).`,
-    );
-    handleClose();
+    const notifyMsg = app.autofill
+      ? `Đang mở ${app.shortName} với thông tin đã điền sẵn.`
+      : app.kind === 'ewallet'
+        ? `Đang mở ${app.shortName} (đã chép STK ${accountNumber} — dán nhanh hoặc quét ảnh QR từ thư viện).`
+        : `Đang mở ${app.shortName} (đã chép STK ${accountNumber} để bạn dán nhanh).`;
+    onNotify(notifyMsg);
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      handleClose();
+    }, 250);
+  };
+
+  const handleSaveQr = async () => {
+    if (!qrDataUrl || savingQr) return;
+    setSavingQr(true);
+    try {
+      const safeTo = sanitizeMemo(toName, 18).toLowerCase().replace(/\s+/g, '-') || 'ban';
+      const result = await saveTransferQrToPhotos({
+        qrDataUrl,
+        fromName: fromName ?? 'ChiaQR',
+        toName,
+        bankCode: bankCode ?? bankLabel,
+        accountNumber,
+        accountName,
+        amount,
+        memo,
+        filename: `chiaqr-${safeTo}-qr.png`,
+      });
+      if (result !== 'cancelled') {
+        onNotify(
+          'Đã lưu ảnh QR — mở ngân hàng/ví -> Quét QR -> Chọn ảnh từ thư viện để tự điền 100%.',
+        );
+      }
+    } catch {
+      onNotify('Không thể tạo ảnh QR, bạn hãy thử lại nhé.');
+    } finally {
+      setSavingQr(false);
+    }
   };
 
   const renderAppTile = (app: BankPayApp) => {
@@ -132,7 +184,6 @@ export function BankAppPayModal({
       <a
         key={app.appId}
         href={href}
-        rel="noopener noreferrer"
         className={`pay-app-tile ${isPreferred ? 'is-selected' : ''}`}
         onClick={() => handleLaunchApp(app)}
       >
@@ -185,6 +236,26 @@ export function BankAppPayModal({
         </div>
       </div>
 
+      {qrDataUrl && (
+        <div className="pay-app-qr-strip">
+          <div className="pay-app-qr-strip-text">
+            <div className="pay-app-qr-strip-title">Dùng VCB, Techcombank, MoMo, ZaloPay?</div>
+            <div className="pay-app-qr-strip-sub">
+              Lưu ảnh QR vào máy rồi chọn từ thư viện ảnh để tự điền 100%.
+            </div>
+          </div>
+          <button
+            type="button"
+            className="pay-app-qr-save-btn"
+            disabled={savingQr}
+            onClick={handleSaveQr}
+          >
+            <ImageDown size={15} aria-hidden="true" />
+            <span>{savingQr ? 'Đang lưu...' : 'Lưu ảnh QR'}</span>
+          </button>
+        </div>
+      )}
+
       <div className="bank-search-wrap">
         <Search size={16} className="bank-search-icon" aria-hidden="true" />
         <input
@@ -229,9 +300,20 @@ export function BankAppPayModal({
             </div>
 
             <div>
-              <div className="field-label" style={{ marginBottom: '8px' }}>
+              <div className="field-label" style={{ marginBottom: '4px' }}>
                 Ví điện tử phổ biến
               </div>
+              <p
+                style={{
+                  margin: '0 0 10px',
+                  fontSize: '12px',
+                  color: 'var(--text-muted)',
+                  lineHeight: 1.45,
+                }}
+              >
+                MoMo &amp; ZaloPay không hỗ trợ tự điền từ web — ChiaQR tự chép STK để dán nhanh,
+                hoặc tải ảnh QR rồi quét từ thư viện ảnh.
+              </p>
               <div className="pay-app-grid">{ewalletApps.map(renderAppTile)}</div>
             </div>
 

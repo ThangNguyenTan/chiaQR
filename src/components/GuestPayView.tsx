@@ -368,7 +368,6 @@ function GuestTransferQr({
               <div className="pay-launch-split">
                 <a
                   href={directDeeplinkUrl}
-                  rel="noopener noreferrer"
                   className="pay-launch-main"
                   onClick={() => {
                     if (toMember.accountNumber) {
@@ -377,7 +376,9 @@ function GuestTransferQr({
                     onNotify(
                       preferredApp.autofill
                         ? `Đang mở ${preferredApp.shortName} với thông tin đã điền sẵn.`
-                        : `Đang mở ${preferredApp.shortName} (đã chép STK ${toMember.accountNumber}).`,
+                        : preferredApp.kind === 'ewallet'
+                          ? `Đang mở ${preferredApp.shortName} (đã chép STK ${toMember.accountNumber} — dán nhanh hoặc quét ảnh QR từ thư viện).`
+                          : `Đang mở ${preferredApp.shortName} (đã chép STK ${toMember.accountNumber}).`,
                     );
                   }}
                 >
@@ -478,6 +479,9 @@ function GuestTransferQr({
           accountName={toMember.accountName}
           amount={transfer.amount}
           memo={memo}
+          qrDataUrl={qrUrl}
+          fromName={fromName}
+          bankCode={bank.code}
           preferredAppId={preferredAppId}
           onSelectApp={(app) => setPreferredAppId(app.appId)}
           onNotify={onNotify}

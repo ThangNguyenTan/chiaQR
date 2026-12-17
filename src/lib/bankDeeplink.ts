@@ -1,5 +1,14 @@
 import { sanitizeMemo, stripVietnameseDiacritics } from './vietqr';
 
+export type MobilePlatform = 'ios' | 'android' | 'other';
+
+export function detectMobilePlatform(userAgent?: string): MobilePlatform {
+  const ua = userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  if (/android/i.test(ua)) return 'android';
+  if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
+  return 'other';
+}
+
 export interface BankPayApp {
   appId: string;
   appName: string;
@@ -9,7 +18,6 @@ export interface BankPayApp {
   brandColor: string;
   autofill: boolean;
   kind?: 'bank' | 'ewallet';
-  directScheme?: string;
   aliases?: string;
 }
 
@@ -65,7 +73,7 @@ export const BANK_PAY_APPS: BankPayApp[] = [
     autofill: true,
     aliases: 'OMNI Phuong Dong',
   },
-  // E-wallets (direct native scheme + clipboard copy)
+  // E-wallets (platform-aware native scheme / universal link + clipboard copy)
   {
     appId: 'momo',
     appName: 'Ví MoMo',
@@ -75,7 +83,6 @@ export const BANK_PAY_APPS: BankPayApp[] = [
     brandColor: '#a50064',
     autofill: false,
     kind: 'ewallet',
-    directScheme: 'momo://',
     aliases: 'Vi MoMo MService Vi dien tu',
   },
   {
@@ -87,7 +94,6 @@ export const BANK_PAY_APPS: BankPayApp[] = [
     brandColor: '#0068ff',
     autofill: false,
     kind: 'ewallet',
-    directScheme: 'zalopay://',
     aliases: 'Vi ZaloPay Zalo Pay Zion Vi dien tu',
   },
   // Quick-open banking apps
@@ -291,6 +297,7 @@ export interface BuildBankDeeplinkParams {
   memo?: string;
   accountName?: string;
   returnUrl?: string;
+  platform?: MobilePlatform;
 }
 
 export function buildBankAppDeeplink({
@@ -301,13 +308,32 @@ export function buildBankAppDeeplink({
   memo,
   accountName,
   returnUrl,
+  platform,
 }: BuildBankDeeplinkParams): string {
-  const payApp = findBankPayApp(appId);
-  if (payApp?.directScheme) {
-    return payApp.directScheme;
+  const cleanBin = recipientBankBin.replace(/\D/g, '');
+  const resolvedPlatform = platform ?? detectMobilePlatform();
+
+  if (appId === 'momo') {
+    const refId = cleanBin === '971025' ? 'p2p' : 'sacombank_cashout';
+    if (resolvedPlatform === 'android') {
+      const fallback = encodeURIComponent(
+        'https://play.google.com/store/apps/details?id=com.mservice.momotransfer',
+      );
+      return `intent://?refId=${refId}#Intent;scheme=momo;package=com.mservice.momotransfer;S.browser_fallback_url=${fallback};end`;
+    }
+    return `momo://?refId=${refId}`;
   }
 
-  const cleanBin = recipientBankBin.replace(/\D/g, '');
+  if (appId === 'zalopay') {
+    if (resolvedPlatform === 'android') {
+      const fallback = encodeURIComponent(
+        'https://play.google.com/store/apps/details?id=vn.com.vng.zalopay',
+      );
+      return `intent://launch#Intent;scheme=zalopay;package=vn.com.vng.zalopay;S.browser_fallback_url=${fallback};end`;
+    }
+    return 'https://zalopay.onelink.me/TZtu/chiaqr';
+  }
+
   const cleanAccount = accountNumber.replace(/\s+/g, '');
   const bankIdent = BIN_TO_VIETQR_CODE[cleanBin] ?? cleanBin;
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildBankAppDeeplink,
+  detectMobilePlatform,
   findBankPayApp,
   searchBankPayApps,
 } from '../bankDeeplink';
@@ -56,11 +57,21 @@ describe('bankDeeplink', () => {
     expect(searchBankPayApps('techcom').some((a) => a.appId === 'tcb')).toBe(true);
   });
 
-  it('supports MoMo and ZaloPay native deeplinks and search', () => {
+  it('supports MoMo and ZaloPay platform-aware deeplinks and search', () => {
     expect(findBankPayApp('momo')?.shortName).toBe('MoMo');
     expect(findBankPayApp('zalopay')?.shortName).toBe('ZaloPay');
     expect(searchBankPayApps('momo').some((a) => a.appId === 'momo')).toBe(true);
     expect(searchBankPayApps('zalo').some((a) => a.appId === 'zalopay')).toBe(true);
+
+    expect(
+      detectMobilePlatform(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15',
+      ),
+    ).toBe('ios');
+    expect(
+      detectMobilePlatform('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36'),
+    ).toBe('android');
+    expect(detectMobilePlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('other');
 
     expect(
       buildBankAppDeeplink({
@@ -68,8 +79,31 @@ describe('bankDeeplink', () => {
         recipientBankBin: '970416',
         accountNumber: '10456207',
         amount: 100000,
+        platform: 'ios',
       }),
-    ).toBe('momo://');
+    ).toBe('momo://?refId=sacombank_cashout');
+
+    expect(
+      buildBankAppDeeplink({
+        appId: 'momo',
+        recipientBankBin: '971025',
+        accountNumber: '0901234567',
+        amount: 100000,
+        platform: 'ios',
+      }),
+    ).toBe('momo://?refId=p2p');
+
+    expect(
+      buildBankAppDeeplink({
+        appId: 'momo',
+        recipientBankBin: '970416',
+        accountNumber: '10456207',
+        amount: 100000,
+        platform: 'android',
+      }),
+    ).toMatch(
+      /^intent:\/\/\?refId=sacombank_cashout#Intent;scheme=momo;package=com\.mservice\.momotransfer;/,
+    );
 
     expect(
       buildBankAppDeeplink({
@@ -77,7 +111,18 @@ describe('bankDeeplink', () => {
         recipientBankBin: '970416',
         accountNumber: '10456207',
         amount: 100000,
+        platform: 'ios',
       }),
-    ).toBe('zalopay://');
+    ).toBe('https://zalopay.onelink.me/TZtu/chiaqr');
+
+    expect(
+      buildBankAppDeeplink({
+        appId: 'zalopay',
+        recipientBankBin: '970416',
+        accountNumber: '10456207',
+        amount: 100000,
+        platform: 'android',
+      }),
+    ).toMatch(/^intent:\/\/launch#Intent;scheme=zalopay;package=vn\.com\.vng\.zalopay;/);
   });
 });
